@@ -1,5 +1,3 @@
-from .src.web_viewer_docker import install_docker
-from .src.web_viewer_server import install_webapp
+from .src.docker import install_docker
 
 install_docker()
-install_webapp()

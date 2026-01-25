@@ -2,7 +2,7 @@
     "python.analysis.diagnosticSeverityOverrides": {
         "reportImportCycles": "none"
     },
-    "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+    "python.defaultInterpreterPath": "${workspaceFolder}/server/.venv",
     "python.REPL.enableREPLSmartSend": false,
     "python.analysis.importFormat": "absolute",
     "python.analysis.diagnosticMode": "workspace",
