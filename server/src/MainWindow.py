@@ -8,7 +8,8 @@ from PyQt5.QtPrintSupport import *
 import os
 import sys
 
-from src.runnables.RunnableServer import RunnableServer
+from src.MainCode import MainCode
+from src.runnables.Server import Server
 
 CURRENT_DIRECTORY = Path(__file__).resolve().parent
 
@@ -144,25 +145,14 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Mozart")
         self.setWindowIcon(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'ma-icon-64.png')))
 
-        self._rendering = False
-        self.start_server()
-
-    def start_server(self):
-        self.server = RunnableServer()
-        QThreadPool.globalInstance().start(self.server)
-
-    def get_screen(self):
-        tab: QWebEngineView = self.tabs.widget(0)
-        imageVar = QImage(tab.size(), QImage.Format.Format_ARGB32)
-        tab.render(imageVar)
-        self.server.setImage(imageVar)
+        self.code = MainCode(self)
+        self.code.start_server()
     
     def paintEvent(self, a0):
         super().paintEvent(a0)
-        self.get_screen()
             
     def closeEvent(self, a0):
-        self.server.kill()
+        self.code.close_server()
         return super().closeEvent(a0)
 
     def add_new_tab(self, qurl=None, label="Blank"):

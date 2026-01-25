@@ -21,7 +21,11 @@
     "python.analysis.autoImportCompletions": true,
     "search.exclude": {
         ".vscode": true,
-        "build_scripts": true
+        "build_scripts": true,
+        "**/__pycache__": true,
     },
+    "files.exclude": {
+        "**/__pycache__": true,
+    }
 
 }

@@ -11,6 +11,19 @@
             },
         },
         {
+            "label": "Run Client",
+            "type": "shell",
+            "linux": {
+                "command": "./build_scripts/run-client.sh"
+            },
+        },
+        {
+            "label": "……………………………………………",
+            "type": "shell",
+            "command": "",
+            "hide": true
+        },
+        {
             "label": "Run Plugin",
             "type": "shell",
             "linux": {

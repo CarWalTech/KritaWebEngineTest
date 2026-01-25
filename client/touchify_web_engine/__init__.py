@@ -1,3 +1,3 @@
-from .src.docker import install_docker
+from .src.window import install_docker
 
 install_docker()

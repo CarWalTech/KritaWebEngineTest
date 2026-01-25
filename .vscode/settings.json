@@ -1,7 +1,8 @@
 {
     "search.exclude": {
         ".vscode": true,
-        "build_scripts": true
+        "build_scripts": true,
+        "**/__pycache__": true,
     },
     "files.exclude": {
         "**/.git": true,
@@ -13,6 +14,7 @@
         "**/Flutter/ephemeral": true,
         "**/.symlinks": true,
         "**/.plugin_symlinks": true,
+        "**/__pycache__": true,
         "client": true,
         "server": true
     }

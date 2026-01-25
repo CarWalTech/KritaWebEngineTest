@@ -8,7 +8,7 @@ from PyQt5.QtCore import *
 
 from touchify_web_engine.src.runnables.RunnableSignals import RunnableSignals
 
-class RunnableApp(QRunnable):
+class App(QRunnable):
 
     class EnviornmentType(Enum):
         Windows=0
@@ -27,8 +27,8 @@ class RunnableApp(QRunnable):
         if sys.platform == "win32":
             return EnviornmentType.Windows
         elif sys.platform == 'linux':
-            if 'FLATPAK_ID' in os.environ: return RunnableApp.EnviornmentType.Flatpak
-            else: return RunnableApp.EnviornmentType.Linux
+            if 'FLATPAK_ID' in os.environ: return App.EnviornmentType.Flatpak
+            else: return App.EnviornmentType.Linux
         elif sys.platform == "darwin":
             return EnviornmentType.OSX
 
@@ -38,11 +38,11 @@ class RunnableApp(QRunnable):
             current_dir = Path(__file__).resolve().parent.parent.parent
 
             match environment:
-                case RunnableApp.EnviornmentType.Flatpak:
+                case App.EnviornmentType.Flatpak:
                     activate_script = os.path.join(current_dir, 'server', '.bin', 'activate.sh')
                     full_command = ['flatpak-spawn', '--host', activate_script]
                     shell_mode = False
-                case RunnableApp.EnviornmentType.Linux:
+                case App.EnviornmentType.Linux:
                     activate_script = os.path.join(current_dir, 'server', '.bin', 'activate.sh')
                     full_command = [activate_script]
                     shell_mode = True
