@@ -9,30 +9,30 @@ from PyQt5.QtPrintSupport import *
 import os
 import sys
 
-from src.messages.ImageMessage import ImageMessage
-from src.runnables.Server import Server
+from src.messages.ImageResponse import ImageResponse
+from src.server.ServerSocket import ServerSocket
 
 if TYPE_CHECKING:
-    from src.MainWindow import MainWindow
+    from widgets.WebViewWindow import WebViewWindow
 
-class MainCode(QObject):
+class ServerManager(QObject):
 
-    def __init__(self, parent: "MainWindow" = None):
+    def __init__(self, parent: "WebViewWindow" = None):
         super().__init__(parent)
         self.source = parent
 
-        self.server = Server()
+        self.server = ServerSocket()
         self.sending_image = False
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.onTimerTick)
-        self.timer.setInterval(5000)
+        self.timer.setInterval(500)
         self.timer.start()
 
-    def start_server(self):
+    def start(self):
         self.server.run()
 
-    def close_server(self):
+    def close(self):
         self.server.kill()
 
     def onTimerTick(self):
@@ -40,9 +40,9 @@ class MainCode(QObject):
         if self.sending_image: return
 
         self.sending_image = True
-        img = self.getImage(self.source.tabs.widget(0))
+        img = self.getImage(self.source.tabs)
         if img:
-            msg = ImageMessage(img)
+            msg = ImageResponse(img)
             self.server.SendMessage(msg)
         self.sending_image = False
         
@@ -52,5 +52,4 @@ class MainCode(QObject):
         painter = QPainter(imageVar)
         tab.render(painter)
         painter.end()
-        imageVar.save("/home/carjem/Source/Krita/touchify-web-engine-server/test_server.png")
         return imageVar

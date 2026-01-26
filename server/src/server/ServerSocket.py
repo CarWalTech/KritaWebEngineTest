@@ -6,13 +6,19 @@ from PyQt5.QtWidgets import *
 from PyQt5.QtGui import *
 from PyQt5.QtNetwork import *
 
-from src.messages.AbstractMessage import AbstractMessage
-from src.runnables.RunnableSignals import RunnableSignals
+from src.messages.AbstractResponse import AbstractResponse
 
-class Server(QRunnable):
+class ServerSocket(QRunnable):
+    class Signals(QObject):
+        finished = pyqtSignal(str)
+        connected = pyqtSignal(bool, object)
+        error = pyqtSignal(str)
+        msgReceived = pyqtSignal(object)
+        refresh = pyqtSignal()
+
     def __init__(self):
         super().__init__()
-        self.signals = RunnableSignals()
+        self.signals = ServerSocket.Signals()
         self.running = False
         self.server = None
         self.clients: list[QTcpSocket] = []
@@ -21,15 +27,20 @@ class Server(QRunnable):
 
     #region Send Message Functions
 
-    def SendMessage(self, msg: AbstractMessage):
+    def SendMessage(self, msg: AbstractResponse):
         for s in self.clients:
-            reply = QByteArray()
-            stream = QDataStream(reply, QIODevice.OpenModeFlag.WriteOnly)
-            stream.setVersion(QDataStream.Version.Qt_5_15)
-            stream.writeUInt32(0)
-            stream.writeQString(msg.command())
-            print('Sending Message: ', msg.command())
-            msg.encode(reply, stream, s)
+            reply_content = QByteArray()
+            reply_content_stream = QDataStream(reply_content, QIODevice.OpenModeFlag.WriteOnly)
+            reply_content_stream.setVersion(QDataStream.Version.Qt_5_15)
+            if msg.encode(reply_content_stream, s):
+                reply = QByteArray()
+                reply_stream = QDataStream(reply, QIODevice.OpenModeFlag.WriteOnly)
+                reply_stream.setVersion(QDataStream.Version.Qt_5_15)
+                reply_stream.writeUInt64(len(reply_content))
+                reply_stream.writeQString(msg.command())
+                reply_stream.writeRawData(reply_content)
+                s.write(reply)
+                
 
     #endregion
 
@@ -55,8 +66,7 @@ class Server(QRunnable):
     
     def onClientReadyRead(self):
         for s in self.clients:
-            if s.bytesAvailable() > 0:
-                self.onClientMessageRecieved(s)
+            self.onClientMessageRecieved(s)
 
     def onClientDisconnected(self):
         pass
@@ -65,8 +75,7 @@ class Server(QRunnable):
         pass
 
     def onClientMessageRecieved(self, s: QTcpSocket):
-        stream = QDataStream(s)
-        print('message receieved')
+        pass
 
     #endregion
 

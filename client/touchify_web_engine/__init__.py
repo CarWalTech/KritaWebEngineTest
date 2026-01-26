@@ -1,3 +1,3 @@
-from .src.window import install_docker
+from .src.widgets.MainWindow import install_docker
 
 install_docker()

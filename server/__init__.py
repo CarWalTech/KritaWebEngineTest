@@ -1,7 +1,7 @@
 import sys
 from PyQt5.QtWidgets import QApplication
-from src.MainWindow import MainWindow
+from src.widgets.WebViewWindow import WebViewWindow
 
 app = QApplication(sys.argv)
-main_window = MainWindow()
+main_window = WebViewWindow()
 sys.exit(app.exec())

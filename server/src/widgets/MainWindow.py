@@ -8,42 +8,11 @@ from PyQt5.QtPrintSupport import *
 import os
 import sys
 
-from src.MainCode import MainCode
-from src.runnables.Server import Server
+from src.server.ServerManager import ServerManager
+from src.server.ServerSocket import ServerSocket
+from src.widgets.AboutDialog import AboutDialog
 
-CURRENT_DIRECTORY = Path(__file__).resolve().parent
-
-class AboutDialog(QDialog):
-    def __init__(self, *args, **kwargs):
-        super(AboutDialog, self).__init__(*args, **kwargs)
-
-        QBtn = QDialogButtonBox.Ok  # No cancel
-        self.buttonBox = QDialogButtonBox(QBtn)
-        self.buttonBox.accepted.connect(self.accept)
-        self.buttonBox.rejected.connect(self.reject)
-
-        layout = QVBoxLayout()
-
-        title = QLabel("Mozart")
-        font = title.font()
-        font.setPointSize(20)
-        title.setFont(font)
-
-        layout.addWidget(title)
-
-        logo = QLabel()
-        logo.setPixmap(QPixmap(os.path.join(CURRENT_DIRECTORY, 'images', 'ma-icon-128.png')))
-        layout.addWidget(logo)
-
-        layout.addWidget(QLabel("Version 2018.10"))
-        layout.addWidget(QLabel("Copyright 2018 HTOUKOUR COGNITIVE"))
-
-        for i in range(0, layout.count()):
-            layout.itemAt(i).setAlignment(Qt.AlignHCenter)
-
-        layout.addWidget(self.buttonBox)
-
-        self.setLayout(layout)
+CURRENT_DIRECTORY = Path(__file__).resolve().parent.parent.parent
 
 class MainWindow(QMainWindow):
     def __init__(self, *args, **kwargs):
@@ -65,22 +34,22 @@ class MainWindow(QMainWindow):
         navtb.setIconSize(QSize(16, 16))
         self.addToolBar(navtb)
 
-        back_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'arrow-180.png')), "Back", self)
+        back_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'arrow-180.png')), "Back", self)
         back_btn.setStatusTip("Back to previous page")
         back_btn.triggered.connect(lambda: self.tabs.currentWidget().back())
         navtb.addAction(back_btn)
 
-        next_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'arrow-000.png')), "Forward", self)
+        next_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'arrow-000.png')), "Forward", self)
         next_btn.setStatusTip("Forward to next page")
         next_btn.triggered.connect(lambda: self.tabs.currentWidget().forward())
         navtb.addAction(next_btn)
 
-        reload_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'arrow-circle-315.png')), "Reload", self)
+        reload_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'arrow-circle-315.png')), "Reload", self)
         reload_btn.setStatusTip("Reload page")
         reload_btn.triggered.connect(lambda: self.tabs.currentWidget().reload())
         navtb.addAction(reload_btn)
 
-        home_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'home.png')), "Home", self)
+        home_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'home.png')), "Home", self)
         home_btn.setStatusTip("Go home")
         home_btn.triggered.connect(self.navigate_home)
         navtb.addAction(home_btn)
@@ -88,14 +57,14 @@ class MainWindow(QMainWindow):
         navtb.addSeparator()
 
         self.httpsicon = QLabel()  # Yes, really!
-        self.httpsicon.setPixmap(QPixmap(os.path.join(CURRENT_DIRECTORY, 'images', 'lock-nossl.png')))
+        self.httpsicon.setPixmap(QPixmap(os.path.join(CURRENT_DIRECTORY, 'resources', 'lock-nossl.png')))
         navtb.addWidget(self.httpsicon)
 
         self.urlbar = QLineEdit()
         self.urlbar.returnPressed.connect(self.navigate_to_url)
         navtb.addWidget(self.urlbar)
 
-        stop_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'cross-circle.png')), "Stop", self)
+        stop_btn = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'cross-circle.png')), "Stop", self)
         stop_btn.setStatusTip("Stop loading current page")
         stop_btn.triggered.connect(lambda: self.tabs.currentWidget().stop())
         navtb.addAction(stop_btn)
@@ -105,34 +74,34 @@ class MainWindow(QMainWindow):
 
         file_menu = self.menuBar().addMenu("&File")
 
-        new_tab_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'ui-tab--plus.png')), "New Tab", self)
+        new_tab_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'ui-tab--plus.png')), "New Tab", self)
         new_tab_action.setStatusTip("Open a new tab")
         new_tab_action.triggered.connect(lambda _: self.add_new_tab())
         file_menu.addAction(new_tab_action)
 
-        open_file_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'disk--arrow.png')), "Open file...", self)
+        open_file_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'disk--arrow.png')), "Open file...", self)
         open_file_action.setStatusTip("Open from file")
         open_file_action.triggered.connect(self.open_file)
         file_menu.addAction(open_file_action)
 
-        save_file_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'disk--pencil.png')), "Save Page As...", self)
+        save_file_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'disk--pencil.png')), "Save Page As...", self)
         save_file_action.setStatusTip("Save current page to file")
         save_file_action.triggered.connect(self.save_file)
         file_menu.addAction(save_file_action)
 
-        print_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'printer.png')), "Print...", self)
+        print_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'printer.png')), "Print...", self)
         print_action.setStatusTip("Print current page")
         print_action.triggered.connect(self.print_page)
         file_menu.addAction(print_action)
 
         help_menu = self.menuBar().addMenu("&Help")
 
-        about_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'question.png')), "About Mozart", self)
+        about_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'question.png')), "About Mozart", self)
         about_action.setStatusTip("Find out more about Mozart")  # Hungry!
         about_action.triggered.connect(self.about)
         help_menu.addAction(about_action)
 
-        navigate_mozarella_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'lifebuoy.png')),
+        navigate_mozarella_action = QAction(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'lifebuoy.png')),
                                             "HTOUKOUR COGNITIVE Homepage", self)
         navigate_mozarella_action.setStatusTip("Go to HTOUKOUR COGNITIVE Homepage")
         navigate_mozarella_action.triggered.connect(self.navigate_mozarella)
@@ -143,16 +112,16 @@ class MainWindow(QMainWindow):
         self.show()
 
         self.setWindowTitle("Mozart")
-        self.setWindowIcon(QIcon(os.path.join(CURRENT_DIRECTORY, 'images', 'ma-icon-64.png')))
+        self.setWindowIcon(QIcon(os.path.join(CURRENT_DIRECTORY, 'resources', 'ma-icon-64.png')))
 
-        self.code = MainCode(self)
-        self.code.start_server()
+        self.server = ServerManager(self)
+        self.server.start()
     
     def paintEvent(self, a0):
         super().paintEvent(a0)
             
     def closeEvent(self, a0):
-        self.code.close_server()
+        self.server.close()
         return super().closeEvent(a0)
 
     def add_new_tab(self, qurl=None, label="Blank"):
@@ -249,11 +218,11 @@ class MainWindow(QMainWindow):
 
         if q.scheme() == 'https':
             # Secure padlock icon
-            self.httpsicon.setPixmap(QPixmap(os.path.join(CURRENT_DIRECTORY, 'images', 'lock-ssl.png')))
+            self.httpsicon.setPixmap(QPixmap(os.path.join(CURRENT_DIRECTORY, 'resources', 'lock-ssl.png')))
 
         else:
             # Insecure padlock icon
-            self.httpsicon.setPixmap(QPixmap(os.path.join(CURRENT_DIRECTORY, 'images', 'lock-nossl.png')))
+            self.httpsicon.setPixmap(QPixmap(os.path.join(CURRENT_DIRECTORY, 'resources', 'lock-nossl.png')))
 
         self.urlbar.setText(q.toString())
         self.urlbar.setCursorPosition(0)
