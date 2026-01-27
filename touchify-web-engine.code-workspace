@@ -3,15 +3,6 @@
 		{
 			"path": ".",
 			"name": "Root"
-		},
-		{
-			"path": "server"
-		},
-		{
-			"path": "client"
 		}
-	],
-	"settings": {
-		"python.defaultInterpreterPath": "${workspaceFolder}/server/.venv"
-	}
+	]
 }
