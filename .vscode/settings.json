@@ -18,7 +18,8 @@
     },
     "python.analysis.extraPaths": [
         "/var/lib/flatpak/app/org.kde.krita/current/active/files/lib/krita-python-libs",
-        "/home/carjem/Source/Krita/krita-touchify-plugin/plugin"
+        "/home/carjem/Source/Krita/krita-touchify-plugin/plugin",
+        "./plugin"
     ],
     "python.analysis.diagnosticSeverityOverrides": {
         "reportImportCycles": "none"

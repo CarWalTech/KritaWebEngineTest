@@ -1,16 +1,17 @@
+global IS_CLIENT
+IS_CLIENT = True
+
 import os
 import sys
-
-from PyQt5.QtWidgets import *
-from PyQt5.QtCore import *
-from PyQt5.QtGui import *
 
 print('client starting')
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, parent_dir)
 
-from touchify_web_engine.src_client.widgets.DockerSettings import DockerSettings
+
+from PyQt5.QtWidgets import QApplication
+from touchify_web_engine.src_client.ViewWindow import ViewWindow
+
 app = QApplication(sys.argv)
-main_window = DockerSettings()
-main_window.show()
+main_window = ViewWindow()
 sys.exit(app.exec())

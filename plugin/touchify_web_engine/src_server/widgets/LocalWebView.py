@@ -14,20 +14,20 @@ from touchify_web_engine.src_common.messages.InputResponse import InputResponse
 from touchify_web_engine.src_common.messages.ImageRequestResponse import ImageRequestResponse
 from touchify_web_engine.src_common.messages.ResizeResponse import ResizeResponse
 
-class LocalWebView(QMainWindow):
-    def __init__(self, *args, **kwargs):
-        super(LocalWebView, self).__init__(*args, **kwargs)
-
-        self.viewport = QScrollArea(self)
+class LocalWebView(QScrollArea):
+    def __init__(self, parent: QWidget = None):
+        super(QScrollArea, self).__init__(parent)
 
         self.tabs = QWebEngineView()
         self.tabs.setUrl(QUrl('https://app.justsketch.me/'))
-        self.viewport.setWidget(self.tabs)
-        self.setCentralWidget(self.viewport)
-        self.show()
+        self.setWidget(self.tabs)
 
         self.server = ServerManager(self)
         self.server.start()
+
+    def activate(self):
+        self.tabs.setFocus()
+
 
     def onServerMessageRecieved(self, msg: AbstractResponse):
         if isinstance(msg, InputResponse):
@@ -40,7 +40,7 @@ class LocalWebView(QMainWindow):
     def onServerResize(self, msg: ResizeResponse):
         newSize = QSize(msg.width, msg.height)
         if self.size() != newSize:
-            self.resize(QSize(msg.width, msg.height))
+            self.tabs.setFixedSize(QSize(msg.width, msg.height))
 
 
     def onServerInput(self, msg: InputResponse):
