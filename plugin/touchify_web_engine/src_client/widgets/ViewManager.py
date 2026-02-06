@@ -1,3 +1,4 @@
+from enum import Enum
 from PyQt5.QtWidgets import *
 from PyQt5.QtCore import *
 from PyQt5.QtGui import *
@@ -13,6 +14,11 @@ from touchify_web_engine.src_common.messages.ResizeResponse import ResizeRespons
 
 class ViewManager(QObject):
 
+    class InteractionModes(int):
+        Interact=1
+        Move=2
+        Resize=3
+
     DEFAULT_REFRESH_RATE = 75
     MIN_REFRESH_RATE = 15
     MAX_REFRESH_RATE = 200
@@ -25,7 +31,10 @@ class ViewManager(QObject):
     MIN_VIEW_HEIGHT= 10
     MAX_VIEW_HEIGHT = 4096
 
+    DEFAULT_INTERACTION_MODE = InteractionModes.Interact
+
     timerTicked = pyqtSignal()
+    settingsRefreshRequested = pyqtSignal()
 
     def __init__(self, parent: QWidget = None):
         super().__init__(parent)
@@ -37,7 +46,9 @@ class ViewManager(QObject):
         self.__y: int = 0
         self.__width: int = ViewManager.DEFAULT_VIEW_WIDTH
         self.__height: int = ViewManager.DEFAULT_VIEW_HEIGHT
+        self.__interact_mode: int = ViewManager.DEFAULT_INTERACTION_MODE
         self.__needs_update: bool = False
+        self.__settings_refresh: bool = False
 
         self.__socket = ClientSocket()
         self.__socket.signals.finished.connect(self.onServerStopped)
@@ -62,6 +73,43 @@ class ViewManager(QObject):
 
     def update(self):
         self.__needs_update = True
+        self.settingsRefreshRequested.emit()
+
+    def pos(self):
+        return QPoint(self.__x, self.__y)
+
+    def move(self, pos: QPoint):
+        self.__x = pos.x()
+        self.__y = pos.y()
+        self.update()
+
+    def geometry(self):
+        return QRect(self.__x, self.__y, self.__width, self.__height)
+    
+    def setGeometry(self, geo: QRect):
+        self.__x = geo.x()
+        self.__y = geo.y()
+        self.__width = geo.width()
+        self.__height = geo.height()
+        self.update()
+
+    def size(self):
+        return QSize(self.__width, self.__height)
+
+    def rect(self):
+        return QRect(self.__x, self.__y, self.__width, self.__height)
+    
+    def maximumHeight(self):
+        return ViewManager.MAX_VIEW_HEIGHT
+
+    def maximumWidth(self):
+        return ViewManager.MAX_VIEW_WIDTH
+    
+    def minimumHeight(self):
+        return ViewManager.MIN_VIEW_HEIGHT
+
+    def minimumWidth(self):
+        return ViewManager.MIN_VIEW_WIDTH
 
     def openViewport(self):
         from touchify_web_engine.src_client.sources.ViewportViewSource import ViewportViewSource
@@ -70,9 +118,16 @@ class ViewManager(QObject):
         self.setSecondarySource(web_view)
         web_view.show()
 
+
+    def getWidth(self):
+        return self.__width
+
     def setWidth(self, w: int):
         self.__width = w
         self.update()
+
+    def getHeight(self):
+        return self.__height
 
     def setHeight(self, h: int):
         self.__height = h
@@ -101,6 +156,12 @@ class ViewManager(QObject):
 
         self.__refreshRate = rate
         self.timer.setInterval(int(1000 / self.__refreshRate))
+    
+    def getInteractionMode(self):
+        return self.__interact_mode
+    
+    def setInteractionMode(self, mode: int):
+        self.__interact_mode = mode
 
     def setSource(self, source: AbstractViewSource):
         self.__source = source

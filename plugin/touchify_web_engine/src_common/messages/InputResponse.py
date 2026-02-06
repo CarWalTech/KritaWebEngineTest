@@ -125,6 +125,12 @@ class InputResponse(AbstractResponse):
         else:
             return None
         
+    def setCoordinates(self, pos: QPoint | None):
+        if not pos: return
+        
+        self.mouse_x = pos.x()
+        self.mouse_y = pos.y()
+        
     def getEvent(self):
         match self.input_type:
             case InputResponse.InputTypes.MouseMove:

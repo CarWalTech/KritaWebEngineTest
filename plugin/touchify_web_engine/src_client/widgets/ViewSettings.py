@@ -16,6 +16,63 @@ DOCKER_TITLE = 'Web Engine Test'
 
 class ViewSettings(QWidget):
 
+    class InteractionModeGroup(QWidget):
+
+        valueChanged = pyqtSignal(int)
+
+        def __init__(self, parent: QWidget = None):
+            super().__init__(parent)
+
+            # Main layout
+            main_layout = QVBoxLayout()
+
+            # Create group box
+            group_box = QGroupBox("Interaction Mode:")
+            group_layout = QVBoxLayout()
+
+            # Create radio buttons
+            self.radio1 = QRadioButton("Interact")
+            self.radio2 = QRadioButton("Move")
+            self.radio3 = QRadioButton("Resize")
+
+            # Add to layout
+            group_layout.addWidget(self.radio1)
+            group_layout.addWidget(self.radio2)
+            group_layout.addWidget(self.radio3)
+
+            # Set default selection
+            self.radio1.setChecked(True)
+
+            # Assign layout to group box
+            group_box.setLayout(group_layout)
+
+            # Create a QButtonGroup to manage radio buttons
+            self.button_group = QButtonGroup(self)
+            self.button_group.setExclusive(True)
+            self.button_group.buttonToggled.connect(self.onButtonToggled)
+            self.button_group.addButton(self.radio1, ViewManager.InteractionModes.Interact)
+            self.button_group.addButton(self.radio2, ViewManager.InteractionModes.Move)
+            self.button_group.addButton(self.radio3, ViewManager.InteractionModes.Resize)
+
+            # Add widgets to main layout
+            main_layout.addWidget(group_box)
+            self.setLayout(main_layout)
+
+        def onButtonToggled(self, id: int, checked: bool):
+            if self.button_group.checkedButton():
+                self.valueChanged.emit(self.button_group.checkedId())
+
+        def setValue(self, value: ViewManager.InteractionModes):
+            button = self.button_group.button(value)
+            if button: button.setChecked(True)
+
+        def getValue(self):
+            """Show which radio button is selected."""
+            selected_id = self.button_group.checkedId()
+            selected_button = self.button_group.checkedButton()
+            if selected_button: return selected_id
+            else: return ViewManager.DEFAULT_INTERACTION_MODE
+
     def __init__(self, parent: QWidget = None):
         super().__init__(parent)
         self.setContentsMargins(0,0,0,0)
@@ -31,10 +88,10 @@ class ViewSettings(QWidget):
         self.connect_button.clicked.connect(self.onConnectRequested)
         self.ourLayout.addRow(self.connect_button)
 
-        self.interact_button = QPushButton(self)
-        self.interact_button.setText("Interact...")
-        self.interact_button.clicked.connect(self.onInteractRequested)
-        self.ourLayout.addRow(self.interact_button)
+        #self.interact_button = QPushButton(self)
+        #self.interact_button.setText("Interact...")
+        #self.interact_button.clicked.connect(self.onInteractRequested)
+        #self.ourLayout.addRow(self.interact_button)
 
         self.refresh_rate_spinbox = QSpinBox(self)
         self.refresh_rate_spinbox.setMinimum(ViewManager.MIN_REFRESH_RATE)
@@ -71,8 +128,15 @@ class ViewSettings(QWidget):
         self.view_height.valueChanged.connect(self.onViewHeightChanged)
         self.ourLayout.addRow("View Width: ", self.view_height)
 
+        self.view_interaction_mode = ViewSettings.InteractionModeGroup(self)
+        self.view_interaction_mode.setValue(ViewManager.DEFAULT_INTERACTION_MODE)
+        self.view_interaction_mode.valueChanged.connect(self.onViewInteractionModeChanged)
+        self.ourLayout.addRow(self.view_interaction_mode)
+
     def setSource(self, abs: AbstractViewSource):
         self.__source = abs
+        manager = self.getManager()
+        if manager: manager.settingsRefreshRequested.connect(self.onSettingsChangedExternally)
 
     def getManager(self) -> ViewManager | None:
         if not self.__source: return None
@@ -80,20 +144,71 @@ class ViewSettings(QWidget):
         if not manager: return None
         return manager
     
+    def onSettingsChangedExternally(self):
+        self.view_x.blockSignals(True)
+        self.view_y.blockSignals(True)
+        self.view_width.blockSignals(True)
+        self.view_height.blockSignals(True)
+        self.refresh_rate_spinbox.blockSignals(True)
+        self.view_interaction_mode.blockSignals(True)
+
+        manager = self.getManager()
+        if manager:
+            self.view_x.setValue(manager.getX())
+            self.view_y.setValue(manager.getY())
+            self.view_width.setValue(manager.getWidth())
+            self.view_height.setValue(manager.getHeight())
+            self.refresh_rate_spinbox.setValue(manager.getRefreshRate())
+            self.view_interaction_mode.setValue(manager.getInteractionMode())
+        
+        self.view_x.blockSignals(False)
+        self.view_y.blockSignals(False)
+        self.view_width.blockSignals(False)
+        self.view_height.blockSignals(False)
+        self.refresh_rate_spinbox.blockSignals(False)
+        self.view_interaction_mode.blockSignals(False)
+
+    def onViewInteractionModeChanged(self, val: int):
+        manager = self.getManager()
+        if not manager: return
+        manager.blockSignals(True)
+        manager.setInteractionMode(val)
+        manager.blockSignals(False)
+    
     def onViewXChanged(self, val: int):
-        if self.getManager(): self.getManager().setX(val)
+        manager = self.getManager()
+        if not manager: return
+        manager.blockSignals(True)
+        manager.setX(val)
+        manager.blockSignals(False)
 
     def onViewYChanged(self, val: int):
-        if self.getManager(): self.getManager().setY(val)
+        manager = self.getManager()
+        if not manager: return
+        manager.blockSignals(True)
+        manager.setY(val)
+        manager.blockSignals(False)
 
     def onViewWidthChanged(self, val: int):
-        if self.getManager(): self.getManager().setWidth(val)
+        manager = self.getManager()
+        if not manager: return
+        manager.blockSignals(True)
+        manager.setWidth(val)
+        manager.blockSignals(False)
 
     def onViewHeightChanged(self, val: int):
-        if self.getManager(): self.getManager().setHeight(val)
+        manager = self.getManager()
+        if not manager: return
+        manager.blockSignals(True)
+        manager.setHeight(val)
+        manager.blockSignals(False)
 
     def onRefreshRateChanged(self, val: int):
-        if self.getManager(): self.getManager().setRefreshRate(val)
+        manager = self.getManager()
+        if not manager: return
+        manager.blockSignals(True)
+        manager.setRefreshRate(val)
+        manager.blockSignals(False)
 
     def onInteractRequested(self):
         if self.getManager(): self.getManager().openViewport()
