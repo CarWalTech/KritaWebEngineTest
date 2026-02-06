@@ -12,10 +12,6 @@ from touchify_web_engine.src_client.sources.LayerViewSource import LayerViewSour
 from touchify_web_engine.src_client.client.ClientSocket import ClientSocket
 from touchify_web_engine.src_client.widgets.ViewSettings import ViewSettings
 
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from touchify.src.PluginWindow import TouchifyWindow
-
 
 DOCKER_TITLE = 'Web Engine Test'
 
